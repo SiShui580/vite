@@ -1048,6 +1048,37 @@ export function isResolvedConfig(
   )
 }
 
+// Config template import functionality
+const configTemplates = {
+  'react': {
+    plugins: ['@vitejs/plugin-react'],
+    server: { port: 3000 },
+    build: { outDir: 'dist' }
+  },
+  'vue': {
+    plugins: ['@vitejs/plugin-vue'],
+    server: { port: 5173 },
+    build: { outDir: 'dist' }
+  },
+  'svelte': {
+    plugins: ['@sveltejs/vite-plugin-svelte'],
+    server: { port: 5173 },
+    build: { outDir: 'dist' }
+  },
+  'vanilla': {
+    server: { port: 5173 },
+    build: { outDir: 'dist' }
+  }
+}
+
+export function importConfigTemplate(templateName: string): InlineConfig {
+  const template = configTemplates[templateName as keyof typeof configTemplates]
+  if (!template) {
+    throw new Error(`Config template "${templateName}" not found. Available templates: ${Object.keys(configTemplates).join(', ')}`)
+  }
+  return template as InlineConfig
+}
+
 export async function resolveConfig(
   inlineConfig: InlineConfig,
   command: 'build' | 'serve',
