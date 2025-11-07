@@ -29,6 +29,39 @@ import {
   createIdFilter,
 } from './pluginFilter'
 
+// Plugin conflict detection
+function detectPluginConflicts(plugins: Plugin[]): string[] {
+  const conflicts: string[] = []
+  const pluginNames = new Set<string>()
+  
+  // Check for duplicate plugin names
+  for (const plugin of plugins) {
+    if (plugin.name) {
+      if (pluginNames.has(plugin.name)) {
+        conflicts.push(`Duplicate plugin: ${plugin.name}`)
+      } else {
+        pluginNames.add(plugin.name)
+      }
+    }
+  }
+  
+  // Add more conflict detection logic here
+  // Example: Check for known conflicting plugins
+  const conflictingPluginPairs = [
+    ['vite-plugin-a', 'vite-plugin-b'],
+    ['vite-plugin-c', 'vite-plugin-d']
+  ]
+  
+  const pluginNameList = Array.from(pluginNames)
+  for (const [plugin1, plugin2] of conflictingPluginPairs) {
+    if (pluginNameList.includes(plugin1) && pluginNameList.includes(plugin2)) {
+      conflicts.push(`Conflicting plugins: ${plugin1} and ${plugin2}`)
+    }
+  }
+  
+  return conflicts
+}
+
 export async function resolvePlugins(
   config: ResolvedConfig,
   prePlugins: Plugin[],
@@ -42,6 +75,16 @@ export async function resolvePlugins(
     : { pre: [], post: [] }
   const { modulePreload } = config.build
 
+  // Detect plugin conflicts
+  const allPlugins = [...prePlugins, ...normalPlugins, ...postPlugins]
+  const conflicts = detectPluginConflicts(allPlugins)
+  if (conflicts.length > 0) {
+    console.warn('Plugin conflicts detected:')
+    for (const conflict of conflicts) {
+      console.warn(`- ${conflict}`)
+    }
+  }
+  
   return [
     !isBuild ? optimizedDepsPlugin() : null,
     isBuild ? metadataPlugin() : null,

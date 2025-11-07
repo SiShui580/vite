@@ -168,6 +168,31 @@ const convertBase = (v: any) => {
 
 cli
   .option('-c, --config <file>', `[string] use specified config file`)
+
+// config template import
+cli
+  .command('config import <template>', 'import config template')
+  .option('-o, --output <file>', 'output file path (default: vite.config.js)')
+  .action(async (template: string, options: any) => {
+    const { importConfigTemplate } = await import('./config')
+    const fs = await import('node:fs')
+    const path = await import('node:path')
+    
+    try {
+      const templateConfig = importConfigTemplate(template)
+      const outputFile = options.output || 'vite.config.js'
+      const content = `import { defineConfig } from 'vite'
+
+export default defineConfig(${JSON.stringify(templateConfig, null, 2)})
+`
+      
+      fs.writeFileSync(path.resolve(outputFile), content)
+      console.log(`Config template "${template}" imported successfully to ${outputFile}`)
+    } catch (error) {
+      console.error(`Error importing config template: ${error.message}`)
+      process.exit(1)
+    }
+  })
   .option('--base <path>', `[string] public base path (default: /)`, {
     type: [convertBase],
   })
