@@ -907,6 +907,22 @@ export async function _createServer(
     postHooks.push(await hook.call(configureServerContext, reflexServer))
   }
 
+  // plugin manager middleware
+  try {
+    const { pluginManagerMiddleware } = await import('../plugin-manager/plugin-manager-middleware')
+    middlewares.use(pluginManagerMiddleware(server))
+  } catch (error) {
+    config.logger.error('Failed to load plugin manager middleware', { error })
+  }
+
+  // plugin manager UI middleware
+  try {
+    const { pluginManagerUIMiddleware } = await import('../plugin-manager/plugin-manager-ui-middleware')
+    middlewares.use(pluginManagerUIMiddleware(server))
+  } catch (error) {
+    config.logger.error('Failed to load plugin manager UI middleware', { error })
+  }
+
   // Internal middlewares ------------------------------------------------------
 
   middlewares.use(cachedTransformMiddleware(server))
